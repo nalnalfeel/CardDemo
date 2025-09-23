@@ -1,5 +1,6 @@
 package com.ex.carddemo
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -23,10 +25,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.ex.carddemo.database.UserViewModel
 import com.ex.carddemo.ui.theme.CardDemoTheme
 
 @Composable
 fun RegisterScreen(
+    userViewModel: UserViewModel = viewModel(),
     onNavigateBackToLogin: () -> Unit,
     onRegisterSuccess: (String) -> Unit
 ){
@@ -34,7 +39,9 @@ fun RegisterScreen(
     var password by remember { mutableStateOf("") }
     var confirmPassword by remember { mutableStateOf("") }
     var registerMessage by remember { mutableStateOf<String?>(null) }
+    var isLoading by remember{mutableStateOf(false)}
     val context = LocalContext.current
+
 
     Column (
         modifier = Modifier
@@ -85,6 +92,11 @@ fun RegisterScreen(
         }
         Spacer(modifier = Modifier.height(24.dp))
 
+        if(isLoading){
+            CircularProgressIndicator()
+            Spacer(modifier = Modifier.height(16.dp))
+        }
+
         Button(
             onClick = {
                 registerMessage = null
@@ -92,15 +104,36 @@ fun RegisterScreen(
                     registerMessage = "Username and password cannot be empty"
                     return@Button
                 }
+                if(password.length < 6){
+                    registerMessage = "Password must be at least 6 characters long"
+                    return@Button
+                }
                 if(password !== confirmPassword){
                     registerMessage = "Password and confirm password do not match"
                     return@Button
                 }
-                registerMessage = "Succesfully registered!"
-                android.widget.Toast.makeText(context, registerMessage, android.widget.Toast.LENGTH_SHORT).show()
-                onNavigateBackToLogin()
+
+                isLoading = true
+
+                val newUser = User(username = username, passwordHash = password)
+
+                userViewModel.registerUser(
+                    user = newUser,
+                    onSucces = {
+                        isLoading = false
+                        registerMessage = "Succesfully registered!"
+                        Toast.makeText(context, registerMessage, android.widget.Toast.LENGTH_SHORT).show()
+                        onNavigateBackToLogin()
+                    },
+                    onErorr = { errorMessage ->
+                        isLoading = false
+                        registerMessage = errorMessage
+                        Toast.makeText(context, errorMessage, Toast.LENGTH_SHORT).show()
+                    }
+                )
             },
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            enabled = !isLoading
         ){
             Text(text = "REGISTER")
         }
@@ -116,7 +149,10 @@ fun RegisterScreen(
 @Composable
 fun RegisterScreenPreview(){
     CardDemoTheme {
-        RegisterScreen(onNavigateBackToLogin = {}, onRegisterSuccess = {})
+        RegisterScreen(
+            onNavigateBackToLogin = {},
+            onRegisterSuccess = {}
+        )
     }
 
 }

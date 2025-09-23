@@ -1,12 +1,10 @@
 package com.ex.carddemo
 
-import android.R.attr.padding
 import android.os.Bundle
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -17,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -31,10 +28,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.ex.carddemo.ui.theme.CardDemoTheme
-import org.w3c.dom.Text
 
 enum class Screen {
     LOGIN,
@@ -89,14 +84,14 @@ fun MyApp(){
         }
         //case screen register
         Screen.REGISTER -> RegisterScreen(
+            ,
             onNavigateBackToLogin = {
                 currentScreen = Screen.LOGIN
-            },
-            onRegisterSuccess = { username ->
-                Log.d("MyApp", "Register success for user: $username, back to login screen")
-                currentScreen = Screen.LOGIN
             }
-        )
+        ) { username ->
+            Log.d("MyApp", "Register success for user: $username, back to login screen")
+            currentScreen = Screen.LOGIN
+        }
     }
 }
 
